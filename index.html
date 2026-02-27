@@ -1,0 +1,240 @@
+02.27 17:30
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Global VIP Control</title>
+    <style>
+        :root { --amz-blue: #232f3e; --amz-gold: #ff9900; --bg: #f3f4f6; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding-bottom: 20px; }
+        .nav { background: var(--amz-blue); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .card { background: white; margin: 15px; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-gold { background: var(--amz-gold); color: #000; }
+        .btn-blue { background: var(--amz-blue); color: white; }
+        .btn-red { background: #d93025; color: white; }
+        .screen { display: none; } .active { display: block; }
+        .task-row { display: flex; align-items: center; justify-content: space-between; background: white; padding: 15px; border-bottom: 1px solid #eee; }
+        #adminPanel { position: fixed; inset: 0; background: white; z-index: 2000; display: none; overflow-y: auto; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #eee; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div id="loginPage" class="screen active">
+    <div style="text-align: center; padding: 60px 20px;">
+        <h1 style="color: var(--amz-blue)">amazon<span style="color: var(--amz-gold)">vip</span></h1>
+        <div class="card">
+            <input type="text" id="lUser" placeholder="Username">
+            <input type="password" id="lPass" placeholder="Password">
+            <button class="btn btn-blue" onclick="handleLogin()">Sign In</button>
+            <p style="margin-top:20px; font-size:14px">Merchant Partner? <a href="#" onclick="showScreen('regPage')" style="color:var(--amz-gold); font-weight:bold">Register</a></p>
+        </div>
+    </div>
+</div>
+
+<div id="regPage" class="screen">
+    <div class="nav"><span>Registration</span> <span onclick="showScreen('loginPage')">Back</span></div>
+    <div class="card">
+        <input type="text" id="rFirst" placeholder="First Name">
+        <input type="text" id="rLast" placeholder="Last Name">
+        <select id="rCountry">
+            <option value="">-- Choose Country --</option>
+            <option>Pakistan</option><option>UAE</option><option>USA</option><option>UK</option>
+        </select>
+        <input type="text" id="rUser" placeholder="Choose Username">
+        <input type="password" id="rPass" placeholder="Create Password">
+        <button class="btn btn-gold" onclick="handleRegister()">Create My Account</button>
+    </div>
+</div>
+
+<div id="mainApp" class="screen">
+    <div class="nav">
+        <span>VIP DASHBOARD</span>
+        <button id="adminBtn" class="btn-red" style="width:auto; padding:5px 10px; display:none" onclick="openAdmin()">ADMIN</button>
+    </div>
+
+    <div id="homeTab" class="tab-content">
+        <div class="card" style="background: var(--amz-blue); color:white; text-align:center;">
+            <p style="margin:0; opacity:0.8; font-size:12px">Total Balance</p>
+            <h1 id="uBalDisp" style="font-size:32px; margin:10px 0">0.00 USDT</h1>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 15px">
+            <button class="btn btn-blue" onclick="showTab('tasksTab')"> Tasks</button>
+            <button class="btn btn-gold" onclick="showTab('depositTab')"> Deposit</button>
+            <button class="btn btn-blue" onclick="showTab('withdrawTab')"> Withdraw</button>
+            <button class="btn btn-gold" onclick="showTab('settingsTab')">⚙️ Settings</button>
+        </div>
+        <div style="padding:20px 15px"><button class="btn" style="background:#ddd" onclick="location.reload()">Logout</button></div>
+    </div>
+
+    <div id="tasksTab" class="tab-content" style="display:none; padding:15px">
+        <div class="card"><h3>Orders Done: <span id="uTaskCount">0</span>/25</h3></div>
+        <div id="taskList"></div>
+        <button class="btn btn-blue" onclick="showTab('homeTab')" style="margin-top:10px">Back</button>
+    </div>
+
+    <div id="settingsTab" class="tab-content" style="display:none; padding:15px">
+        <div class="card">
+            <h3>Change Password</h3>
+            <input type="password" id="newPass" placeholder="New Password">
+            <button class="btn btn-blue" onclick="changePass()">Update</button>
+        </div>
+    </div>
+
+    <div id="withdrawTab" class="tab-content" style="display:none; padding:15px">
+        <div class="card">
+            <h3>Withdraw Funds</h3>
+            <input type="number" id="wAmt" placeholder="Amount">
+            <input type="text" id="wAddr" placeholder="TRC20 Address">
+            <button class="btn btn-blue" onclick="submitWithdraw()">Submit</button>
+        </div>
+    </div>
+
+    <div id="depositTab" class="tab-content" style="display:none; padding:15px">
+        <div class="card" style="text-align:center">
+            <h3>USDT TRC20 Deposit</h3>
+            <div style="background:#eee; padding:15px; word-break:break-all; font-weight:bold">TPoLd9WDtuabvcNB27jjBUUKP9irWQeRpz</div>
+            <button class="btn btn-blue" style="margin-top:10px" onclick="alert('Copied!')">Copy Wallet</button>
+        </div>
+    </div>
+</div>
+
+<div id="adminPanel">
+    <div style="display:flex; justify-content:space-between; border-bottom:2px solid #eee; padding-bottom:10px">
+        <h2>Admin Master</h2>
+        <button class="btn-red" style="padding:5px 15px; border:none; border-radius:5px" onclick="closeAdmin()">Exit</button>
+    </div>
+
+    <div class="card">
+        <h4>User Database (Username/Password)</h4>
+        <div style="overflow-x:auto">
+            <table>
+                <thead><tr><th>User</th><th>Pass</th><th>Bal</th><th>Task Pr.</th><th>Action</th></tr></thead>
+                <tbody id="userTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h4>Pending Withdrawals</h4>
+        <div id="pendingW"></div>
+    </div>
+</div>
+
+<script>
+    // SMART RESET: Version V40 for fresh start
+    let db = JSON.parse(localStorage.getItem('amz_v40_db') || '{"users":{}, "withdraws":[], "profit":5}');
+    let curr = "";
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function showTab(id) {
+        document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+        if(id === 'tasksTab') renderTasks();
+    }
+
+    function handleRegister() {
+        const u = document.getElementById('rUser').value, p = document.getElementById('rPass').value;
+        if(!u || !p) return alert("Fill username/password");
+        if(db.users[u]) return alert("Username exists");
+        db.users[u] = { pass:p, country:document.getElementById('rCountry').value, bal:0, tasks:0, tP:db.profit };
+        save(); alert("Success! Login now."); showScreen('loginPage');
+    }
+
+    function handleLogin() {
+        const u = document.getElementById('lUser').value, p = document.getElementById('lPass').value;
+        if(u === 'admin' && p === '1234') { curr='admin'; start(); }
+        else if(db.users[u] && db.users[u].pass == p) { curr=u; start(); }
+        else alert("Login Failed!");
+    }
+
+    function start() {
+        showScreen('mainApp');
+        if(curr === 'admin') document.getElementById('adminBtn').style.display = 'block';
+        updateUI();
+    }
+
+    function updateUI() {
+        if(curr !== 'admin') {
+            const u = db.users[curr];
+            document.getElementById('uBalDisp').innerText = u.bal.toFixed(2) + " USDT";
+            document.getElementById('uTaskCount').innerText = u.tasks;
+        }
+    }
+
+    function renderTasks() {
+        const list = document.getElementById('taskList'); list.innerHTML = "";
+        const prods = ["⌚ Watch VIP", " iPhone 15", " Laptop X", " Sneaker A", " Gucci Bag"];
+        let p = (curr === 'admin') ? 5 : db.users[curr].tP;
+        for(let i=1; i<=25; i++) {
+            list.innerHTML += `<div class="task-row">
+                <span><b>${prods[i%5]}</b><br><small style="color:green">Profit: +${p}</small></span>
+                <button class="btn btn-blue" style="width:auto; padding:5px 15px" onclick="grabTask()">Grab</button>
+            </div>`;
+        }
+    }
+
+    function grabTask() {
+        if(curr==='admin') return;
+        let u = db.users[curr];
+        if(u.tasks >= 25) return alert("Limit Done!");
+        u.bal += parseFloat(u.tP); u.tasks++;
+        save(); updateUI(); alert("Order Success!");
+    }
+
+    function changePass() {
+        const p = document.getElementById('newPass').value;
+        if(p) { db.users[curr].pass = p; save(); alert("Password Changed!"); }
+    }
+
+    function submitWithdraw() {
+        const a = document.getElementById('wAmt').value, ad = document.getElementById('wAddr').value;
+        if(db.users[curr].bal < a) return alert("Low Balance!");
+        db.withdraws.push({id:Date.now(), user:curr, amt:a, addr:ad, status:'pending'});
+        db.users[curr].bal -= parseFloat(a); save(); updateUI(); alert("Sent to Admin!");
+    }
+
+    function openAdmin() { document.getElementById('adminPanel').style.display='block'; renderAdmin(); }
+    function closeAdmin() { document.getElementById('adminPanel').style.display='none'; }
+
+    function renderAdmin() {
+        const body = document.getElementById('userTableBody'); body.innerHTML = "";
+        for(let u in db.users) {
+            body.innerHTML += `<tr>
+                <td>${u}</td><td>${db.users[u].pass}</td>
+                <td>${db.users[u].bal.toFixed(2)}</td><td>${db.users[u].tP}</td>
+                <td><button onclick="setProfit('${u}')">Set $</button></td>
+            </tr>`;
+        }
+        const pend = document.getElementById('pendingW'); pend.innerHTML = "";
+        db.withdraws.filter(w=>w.status==='pending').forEach(w=>{
+            pend.innerHTML += `<div class="card" style="font-size:12px">
+                User: ${w.user} | Amt: ${w.amt} | Addr: ${w.addr}<br>
+                <button class="btn btn-gold" style="width:auto; padding:5px; margin-top:5px" onclick="approveW(${w.id})">APPROVE</button>
+            </div>`;
+        });
+    }
+
+    function setProfit(u) {
+        let p = prompt("New profit for " + u);
+        if(p) { db.users[u].tP = parseFloat(p); save(); renderAdmin(); }
+    }
+
+    function approveW(id) {
+        const w = db.withdraws.find(x=>x.id===id);
+        if(w) { w.status = 'approved'; save(); renderAdmin(); alert("Paid!"); }
+    }
+
+    function save() { localStorage.setItem('amz_v40_db', JSON.stringify(db)); }
+</script>
+</body>
+</html>
+
